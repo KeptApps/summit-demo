@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en"><head>
+<script>(function(){const R=Date,off=new R(2027,3,22,10).getTime()-R.now();class D extends R{constructor(...a){a.length?super(...a):super(R.now()+off);}static now(){return R.now()+off;}}window.Date=D;})();</script>
+<script>window.KEPT_DEMO={"listing":"https://www.etsy.com/shop/KeptApps","seen":[],"name":"Summit","start":""};</script>
+<script>
+/* KeptApps demo shim: injected at the top of <head> in demo builds only.
+   Config comes from window.KEPT_DEMO = {name, listing, seen:[keys], start:'css selector' }. */
+(function () {
+  var C = window.KEPT_DEMO || {};
+  var NAME = C.name || 'this app';
+  var LISTING = C.listing || 'https://keptapps.etsy.com';
+
+  // 1. Memory-only storage: nothing persists, so the demo resets every visit.
+  var m = {};
+  (C.seen || []).forEach(function (k) { m[k] = '1'; });
+  var mem = {
+    getItem: function (k) { return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null; },
+    setItem: function (k, v) { m[k] = String(v); },
+    removeItem: function (k) { delete m[k]; },
+    clear: function () { m = {}; },
+    key: function (i) { return Object.keys(m)[i] || null; },
+    get length() { return Object.keys(m).length; }
+  };
+  try { Object.defineProperty(window, 'localStorage', { value: mem, configurable: true }); } catch (e) {}
+
+  // 2. Backups/exports/imports are part of the paid app.
+  var toastEl;
+  function lock() {
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483647;background:#1f2a24;color:#fff;font:600 14px/1.4 system-ui,sans-serif;padding:12px 16px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:90vw;text-align:center';
+      document.body.appendChild(toastEl);
+    }
+    toastEl.innerHTML = 'Backups and imports are part of the full app. <a href="' + LISTING + '" target="_blank" rel="noopener" style="color:#9be7b4">Get ' + NAME + ' on Etsy</a>';
+    toastEl.style.display = 'block';
+    clearTimeout(lock.t); lock.t = setTimeout(function () { toastEl.style.display = 'none'; }, 4000);
+  }
+  var aClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    if (this.hasAttribute('download')) return lock();
+    return aClick.apply(this, arguments);
+  };
+  var iClick = HTMLInputElement.prototype.click;
+  HTMLInputElement.prototype.click = function () {
+    if (this.type === 'file') return lock();
+    return iClick.apply(this, arguments);
+  };
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var a = t.closest('a[download]');
+    var inp = t.closest('input[type=file]');
+    var lab = t.closest('label');
+    if (!inp && lab) inp = lab.querySelector('input[type=file]') || (lab.htmlFor && document.getElementById(lab.htmlFor));
+    if (a || (inp && inp.type === 'file')) { e.preventDefault(); e.stopPropagation(); lock(); }
+  }, true);
+
+  // 3. Banner + auto-load the app's own example data.
+  document.addEventListener('DOMContentLoaded', function () {
+    var bar = document.createElement('div');
+    bar.id = 'kept-demo-bar';
+    bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:2147483646;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;background:#1f2a24;color:#fff;font:600 14px/1.3 system-ui,sans-serif;padding:8px 14px';
+    bar.innerHTML = '<span>Free demo of ' + NAME + ' with example data. It resets each visit.</span>' +
+      '<a href="' + LISTING + '" target="_blank" rel="noopener" style="background:#3fa66b;color:#fff;text-decoration:none;padding:6px 12px;border-radius:8px">Get the full app</a>';
+    document.body.appendChild(bar);
+    function pad() { document.documentElement.style.scrollPaddingTop = bar.offsetHeight + 'px'; document.body.style.paddingTop = bar.offsetHeight + 'px'; }
+    pad(); window.addEventListener('resize', pad);
+
+    setTimeout(function () {
+      if (!C.start) return;
+      var btn = document.querySelector(C.start);
+      if (!btn) return;
+      var oc = window.confirm; window.confirm = function () { return true; };
+      try { btn.click(); } finally { window.confirm = oc; }
+    }, 400);
+  });
+})();
+
+</script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Summit | 2027 Goal Planner (free demo)</title>
+<style>
+:root{--bg:#fbf6ef;--card:#fff;--ink:#23302b;--mute:#69736e;--line:#ebe1d4;--pine:#2f5d50;--pine2:#3f7a68;--sun:#f08a4b;--gold:#f2b84b;--sky:#dcecf7;--soft:#f5eee4;--good:#3f8f6b;--shadow:0 10px 30px rgba(35,48,43,.08)}
+[data-theme=dark]{--bg:#141a1f;--card:#1e262d;--ink:#eef2ef;--mute:#9ba7a1;--line:#2d3841;--soft:#26313a;--sky:#24384a;--shadow:0 10px 30px rgba(0,0,0,.35)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hwrap{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:10px 20px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:22px;letter-spacing:-.02em;text-decoration:none;flex:none}
+.brand .pip{width:40px;height:40px}
+.brand small{font-size:13px;font-weight:800;background:var(--sun);color:#fff;border-radius:99px;padding:2px 9px;letter-spacing:0}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:none;text-decoration:none;font-weight:700;font-size:15px;padding:8px 14px;border-radius:99px;color:var(--mute);white-space:nowrap}
+nav a.on{background:var(--pine);color:#fff}
+nav a:not(.on):hover{background:var(--soft);color:var(--ink)}
+main{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:22px}
+h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.15}
+h1{font-size:34px;font-weight:900}
+h2{font-size:22px;font-weight:850}
+h3{font-size:17px;font-weight:800}
+.mute{color:var(--mute)}
+.sm{font-size:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:14px;padding:10px 16px;font-weight:800;background:var(--pine);color:#fff;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn:hover{background:var(--pine2)}
+.btn.sun{background:var(--sun)}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.ghost:hover{background:var(--line)}
+.btn.danger{background:#c9493f}
+.btn.sm{padding:7px 12px;font-size:14px;border-radius:11px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;padding:4px 11px;border-radius:99px;background:var(--soft);color:var(--ink)}
+.inp{width:100%;border:2px solid var(--line);background:var(--card);border-radius:13px;padding:10px 13px;outline:none}
+.inp:focus{border-color:var(--pine2)}
+textarea.inp{min-height:84px;resize:vertical}
+.bar{height:12px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--pine)}
+.bar.gold i{background:linear-gradient(90deg,var(--gold),var(--sun))}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+.stack{display:grid;gap:20px;align-content:start}
+.mtn{display:block;width:100%;height:auto;border-radius:16px}
+/* home */
+.hero{display:grid;grid-template-columns:1fr 1.1fr;gap:22px;align-items:center;padding:26px}
+.hero .word{display:inline-flex;gap:8px;align-items:center;background:var(--pine);color:#fff;font-weight:800;border-radius:99px;padding:6px 16px;margin-top:12px}
+.hero .word b{color:var(--gold)}
+.lbl{display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin:16px 0 6px}
+.focus{display:grid;gap:10px;margin-top:14px}
+.fitem{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:16px;padding:12px 14px}
+.fitem .t{flex:1;min-width:0}
+.fitem .t b{display:block;font-weight:750}
+.fitem .t span{font-size:13px;color:var(--mute)}
+.fitem.done .t b{text-decoration:line-through;color:var(--mute)}
+.tick{flex:none;width:30px;height:30px;border-radius:10px;border:2.5px solid var(--pine2);background:var(--card);display:grid;place-items:center;font-weight:900;color:#fff;padding:0}
+.tick.on{background:var(--good);border-color:var(--good)}
+.x{border:0;background:none;color:var(--mute);font-size:18px;padding:2px 6px;border-radius:8px}
+.x:hover{background:var(--line);color:var(--ink)}
+.add{border:2px dashed var(--line);background:none;border-radius:16px;padding:12px;font-weight:800;color:var(--mute);width:100%}
+.add:hover{border-color:var(--pine2);color:var(--pine)}
+.note{display:flex;gap:14px;align-items:center}
+.note .pip{width:64px;height:64px;flex:none}
+.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:14px}
+.gcard{text-decoration:none;display:block;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);transition:transform .15s}
+.gcard:hover{transform:translateY(-3px)}
+.gcard .b{padding:12px 14px 14px}
+.gcard h3{font-size:16px}
+.gcard .nx{font-size:13px;color:var(--mute);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcard .pc{font-weight:900}
+.gcard.new{display:grid;place-items:center;min-height:230px;border:2px dashed var(--line);box-shadow:none;background:none;color:var(--mute);font-weight:800;text-align:center}
+.area{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.banner{background:var(--sun);color:#fff;border-radius:18px;padding:12px 18px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px;font-weight:700}
+.banner .btn{background:#fff;color:var(--sun)}
+/* goal */
+.gtop{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.steps{display:grid;gap:8px;margin-top:14px}
+.srow{display:flex;gap:8px;align-items:center;background:var(--soft);border-radius:14px;padding:8px 10px}
+.srow input.stxt{flex:1;min-width:0;border:0;background:none;font-weight:650;padding:6px;border-radius:8px;outline:none}
+.srow input.stxt:focus{background:var(--card)}
+.srow.done input.stxt{text-decoration:line-through;color:var(--mute)}
+.srow select{border:0;background:var(--card);border-radius:9px;padding:5px 6px;font-size:13px;font-weight:700}
+.mini{border:0;background:none;color:var(--mute);padding:4px;border-radius:7px;font-size:13px}
+.mini:hover{background:var(--line);color:var(--ink)}
+.summit{background:linear-gradient(135deg,#f2b84b,#f08a4b);color:#fff;border-radius:18px;padding:14px 18px;font-weight:800;display:flex;gap:12px;align-items:center;margin-top:14px}
+/* year */
+.qrow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 20px}
+.q{border-radius:18px;padding:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.q b{display:block;font-size:18px}
+.q.done{background:color-mix(in srgb,var(--good) 14%,var(--card))}
+.q.open{border:2px solid var(--sun)}
+.months{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.mon{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;min-height:150px;box-shadow:var(--shadow)}
+.mon.now{border:2.5px solid var(--pine);}
+.mon.past{opacity:.8}
+.mon h3{display:flex;justify-content:space-between;align-items:center}
+.mon h3 span{font-size:12px;font-weight:800;background:var(--pine);color:#fff;border-radius:99px;padding:2px 8px}
+.ms{display:flex;gap:7px;align-items:flex-start;font-size:13.5px;margin-top:8px;cursor:pointer;border:0;background:none;text-align:left;padding:2px;width:100%;border-radius:8px}
+.ms:hover{background:var(--soft)}
+.ms .bx{flex:none;width:17px;height:17px;border-radius:5px;border:2px solid var(--pine2);margin-top:2px;display:grid;place-items:center;font-size:11px;color:#fff;font-weight:900}
+.ms.d .bx{background:var(--good);border-color:var(--good)}
+.ms.d span.t{text-decoration:line-through;color:var(--mute)}
+.ms.late span.t{color:#c0602e;font-weight:700}
+/* vision */
+.vgrid{columns:4 230px;column-gap:16px;margin-top:16px}
+.tile{break-inside:avoid;margin-bottom:16px;border-radius:22px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.tile.quote{padding:34px 24px;font-weight:900;font-size:26px;line-height:1.15;letter-spacing:-.01em;color:#fff}
+.tile.emoji{padding:26px 20px;text-align:center;color:#23302b}
+.tile.emoji .e{font-size:64px;line-height:1.1}
+.tile.emoji b{display:block;font-size:18px;margin-top:8px}
+.tile.img img{display:block;width:100%}
+.tile.img b{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 12px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.6));font-size:16px}
+.tile .x{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.85);color:#333;opacity:0}
+.tile:hover .x{opacity:1}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{width:34px;height:34px;border-radius:10px;border:3px solid transparent}
+.sw button.on{border-color:var(--ink)}
+/* wins */
+.jar{width:100%;max-width:320px;display:block;margin:0 auto}
+.wlist{display:grid;gap:8px;margin-top:10px}
+.win{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:13px;padding:9px 12px}
+.win .t{flex:1}
+.win small{color:var(--mute);font-size:12px}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(20,26,31,.55);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
+.ov.on{display:flex}
+.modal{background:var(--card);border-radius:24px;max-width:720px;width:100%;max-height:92vh;overflow:auto;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.35);position:relative}
+.modal .close{position:absolute;top:12px;right:12px}
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:12px}
+.idea{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:12px;text-align:left;font-weight:750;display:flex;gap:10px;align-items:center}
+.idea .e{font-size:26px}
+.idea:hover{border-color:var(--pine2)}
+.idea.on{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 12%,var(--card))}
+.emojis{display:flex;flex-wrap:wrap;gap:6px}
+.emojis button{font-size:24px;width:46px;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card)}
+.emojis button.on{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 14%,var(--card))}
+.moods{display:flex;gap:8px;flex-wrap:wrap}
+.moods button{font-size:30px;width:58px;height:58px;border-radius:16px;border:2px solid var(--line);background:var(--card)}
+.moods button.on{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 14%,var(--card))}
+.field{margin-top:14px}
+.field label{display:block;font-weight:800;font-size:14px;margin-bottom:6px}
+.tabs{display:flex;gap:6px;margin-top:12px}
+.tabs button{border:0;border-radius:99px;padding:7px 14px;font-weight:800;background:var(--soft)}
+.tabs button.on{background:var(--pine);color:#fff}
+.words{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.words button{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:7px 15px;font-weight:800}
+.words button.on{border-color:var(--sun);background:var(--sun);color:#fff}
+/* onboarding */
+.onb{text-align:center;max-width:620px}
+.onb .pip{width:150px;height:150px;margin:0 auto}
+.onb h1{font-size:30px;margin-top:6px}
+.onb p{color:var(--mute);margin:8px 0 0}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:18px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--sun);width:22px;border-radius:99px}
+.link{border:0;background:none;color:var(--mute);text-decoration:underline;font-weight:650;margin-top:12px}
+/* toast + confetti */
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(200%);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);font-weight:750;padding:12px 18px;border-radius:14px;z-index:60;transition:transform .3s,opacity .3s;max-width:90vw;text-align:center}
+#toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+.cf{position:fixed;top:-12px;width:10px;height:14px;border-radius:3px;z-index:70;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}}
+.hop{animation:hop .9s ease-in-out infinite}
+#print-area{display:none}
+@media (max-width:860px){.grid2,.hero,.gtop{grid-template-columns:1fr}.months{grid-template-columns:repeat(2,1fr)}.qrow{grid-template-columns:repeat(2,1fr)}h1{font-size:28px}.brand span.nm{display:none}}
+@media (max-width:480px){.months{grid-template-columns:1fr}main{padding:16px 14px 50px}.card{padding:16px}}
+@media print{
+ body>*{display:none!important}
+ #print-area{display:block!important;color:#111}
+ .pp h1{font-size:30px}.pp h2{font-size:19px;margin-top:18px}.pp ul{list-style:none;padding:0;margin:6px 0}.pp li{margin:5px 0}
+ .pp .bx{display:inline-block;width:14px;height:14px;border:1.5px solid #333;border-radius:3px;margin-right:8px;text-align:center;font-size:11px;line-height:13px}
+ .pp em{color:#777;font-style:normal;font-size:13px}.ppg{break-inside:avoid}.ppf{margin-top:24px;color:#999;font-size:12px}
+ .pv{columns:3;column-gap:12px}.pv .tile{box-shadow:none;border:1px solid #ddd;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style></head>
+<body>
+<header><div class="hwrap">
+ <a class="brand" href="#home"><span id="brandpip"></span><span class="nm">Summit</span><small id="yrchip">2027</small></a>
+ <nav id="nav">
+  <a href="#home" data-v="home">🏔️ Home</a><a href="#goals" data-v="goals">🎯 Goals</a><a href="#year" data-v="year">📅 Year</a><a href="#vision" data-v="vision">🌈 Vision board</a><a href="#wins" data-v="wins">✨ Wins</a><a href="#settings" data-v="settings">⚙️ Settings</a>
+ </nav>
+</div></header>
+<main id="main"></main>
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+<div id="toast"></div>
+<div id="print-area"></div>
+<input type="file" id="importf" accept=".json,application/json" hidden>
+<input type="file" id="photof" accept="image/*" hidden>
+<script>
+const KEY='summit-goal-planner-v1';
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const AREAS={money:{n:'Money',c:'#3f8f6b'},health:{n:'Health',c:'#e0704a'},growth:{n:'Growth',c:'#5b7fd1'},fun:{n:'Fun',c:'#e2a53a'},home:{n:'Home',c:'#a26bc9'},wellbeing:{n:'Wellbeing',c:'#3aa3a8'},work:{n:'Work',c:'#56708a'},people:{n:'People',c:'#e0668f'}};
+const EMOJIS=['🎯','💰','🏃','📚','✈️','🏡','😴','🚀','🎨','🥗','💛','🧘','💼','🎸','🌱','🐶','🧠','💪','📷','🍳','🗣️','🎓','🚲','✍️'];
+const WORDS=['Brave','Calm','Grow','Steady','Bloom','Focus','Joy','Rise','Enough','Begin','Light','Kind'];
+const TILECOLORS=['#2f5d50','#f08a4b','#5b7fd1','#e0668f','#a26bc9','#3aa3a8','#f7d9c4','#fde9b8','#dcecf7','#e6dcf5','#d9efe2','#f6d6de'];
+const MOODS=['🌧️','⛅','🌤️','☀️','🌈'];
+const IDEAS=[
+{t:'Save a $3,000 emergency fund',e:'💰',a:'money',why:'So a surprise bill is just a bill, not a crisis.',s:['Open a separate savings account','Save the first $500','Set up an automatic monthly transfer','Reach $1,500','Reach $2,250','Reach $3,000 and celebrate']},
+{t:'Pay off a credit card',e:'💳',a:'money',why:'Every payment is money back in my pocket.',s:['List every debt with its balance and rate','Pick the card to pay first','Cancel 2 subscriptions I don\'t use','Pay off 25%','Pay off 50%','Pay off 75%','Card at $0!']},
+{t:'Run my first 5K',e:'🏃',a:'health',why:'I want to feel strong, not just busy.',s:['Get comfy running shoes','Walk 30 minutes, 3 times a week','Start a couch-to-5K plan','Run 2K without stopping','Run 4K','Sign up for a 5K','Run the race!']},
+{t:'Read 24 books',e:'📚',a:'growth',why:'More stories, less scrolling.',s:['Make my reading list','Finish book 4','Finish book 8','Finish book 12','Finish book 16','Finish book 20','Finish book 24']},
+{t:'Learn a new language',e:'🗣️',a:'growth',why:'To talk to people, not just order coffee.',s:['Pick a language and an app','Practice 10 minutes a day for 2 weeks','Learn 300 words','Have a 5-minute conversation','Watch a show without subtitles','Order a whole meal in it']},
+{t:'Plan a dream trip',e:'✈️',a:'fun',why:'Something to look forward to all year.',s:['Pick the place and dates','Set a trip budget','Book flights','Book a place to stay','Make a must-see list','Go!']},
+{t:'Declutter my home',e:'🏡',a:'home',why:'A calmer home, a calmer head.',s:['Kitchen','Wardrobe','Bathroom and cupboards','Paperwork and photos','That one scary drawer or closet','Donate and sell what\'s left']},
+{t:'Build a calmer sleep routine',e:'😴',a:'wellbeing',why:'Better mornings start the night before.',s:['Phone out of the bedroom','Same bedtime 5 nights a week','Morning sunlight walk','No caffeine after 2pm','Sleep 7+ hours most nights']},
+{t:'Start a side project',e:'🚀',a:'work',why:'I want to make something that\'s mine.',s:['Write the idea on one page','Talk to 5 people who might want it','Build a small first version','Show it to the world','Get the first customer or user','Decide: grow it, change it or stop']},
+{t:'Learn a creative skill',e:'🎨',a:'growth',why:'Making things makes me happy.',s:['Choose the skill and one course','Finish the first lesson','Practice twice a week for a month','Make one small project','Share it with someone','Make a bigger project']},
+{t:'Eat better and drink more water',e:'🥗',a:'health',why:'More energy for the things I love.',s:['Buy a water bottle I like','Water with every meal for 2 weeks','A vegetable with lunch and dinner','Try 5 new healthy recipes','Make it a habit']},
+{t:'Be closer to friends and family',e:'💛',a:'people',why:'The people matter more than the plans.',s:['List the people I miss','Call someone every week for a month','Plan one get-together','Send 5 handwritten notes','Start a monthly tradition']}
+];
+
+// ---- logic ----
+function pad2(n){return String(n).padStart(2,'0')}
+function ymd(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
+function monthKey(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)}
+function weekKey(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-(x.getDay()+6)%7);return ymd(x)}
+function quarterOf(d){return Math.floor(d.getMonth()/3)+1}
+function goalProgress(g){const s=(g&&g.steps)||[];if(!s.length)return 0;return s.filter(x=>x.done).length/s.length}
+function overallProgress(goals){const gs=goals.filter(g=>(g.steps||[]).length);if(!gs.length)return 0;return gs.reduce((a,g)=>a+goalProgress(g),0)/gs.length}
+function yearProgress(year,now){const a=new Date(year,0,1),b=new Date(year+1,0,1);return Math.max(0,Math.min(1,(now-a)/(b-a)))}
+function daysUntilYear(year,now){const a=new Date(year,0,1),n=new Date(now.getFullYear(),now.getMonth(),now.getDate());return Math.round((a-n)/864e5)}
+function checkinOpenDate(year,q){return new Date(year,q*3,1-14)}
+function checkinOpen(year,q,now){return now>=checkinOpenDate(year,q)}
+function startMonthFor(year,now){return now.getFullYear()<year?1:now.getFullYear()>year?12:now.getMonth()+1}
+function spreadMonths(n,year,start){const out=[],span=13-start;for(let i=0;i<n;i++)out.push(year+'-'+pad2(start+Math.floor(i*span/n)));return out}
+function overdueSteps(goals,now){const cur=monthKey(now),r=[];goals.forEach(g=>(g.steps||[]).forEach(s=>{if(!s.done&&s.month&&s.month<cur)r.push({g,s})}));return r}
+function stepsForMonth(goals,ym){const r=[];goals.forEach(g=>(g.steps||[]).forEach(s=>{if(s.month===ym)r.push({g,s})}));return r}
+function nextStep(g){return ((g&&g.steps)||[]).find(s=>!s.done)||null}
+const TRAIL=[[62,186],[212,156],[96,128],[196,100],[128,74],[150,34]];
+function pathPoint(t){t=Math.max(0,Math.min(1,t));const L=[];let tot=0;for(let i=1;i<TRAIL.length;i++){const d=Math.hypot(TRAIL[i][0]-TRAIL[i-1][0],TRAIL[i][1]-TRAIL[i-1][1]);L.push(d);tot+=d}let r=t*tot;for(let i=0;i<L.length;i++){if(r<=L[i]||i===L.length-1){const k=L[i]?Math.min(1,r/L[i]):0;return[TRAIL[i][0]+(TRAIL[i+1][0]-TRAIL[i][0])*k,TRAIL[i][1]+(TRAIL[i+1][1]-TRAIL[i][1])*k]}r-=L[i]}return TRAIL[TRAIL.length-1]}
+// ---- end logic ----
+
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,10);
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function shade(hex,p){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=p<0?0:255,t=Math.abs(p)/100;r=Math.round((f-r)*t+r);g=Math.round((f-g)*t+g);b=Math.round((f-b)*t+b);return'#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
+function areaColor(a){return(AREAS[a]||AREAS.growth).c}
+function pct(x){return Math.round(x*100)}
+function monthName(ym){return ym?MONL[+ym.slice(5)-1]:'Any time'}
+function isDark(hex){const n=parseInt(hex.slice(1),16);return((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000<150}
+
+/* ---------- Pip the goat ---------- */
+function pipBody(o){o=o||{};const e=o.expr||'happy',S='#3d2e2a',W='#fffaf2',H='#c99a6b',sc=o.scarf||'#e8574a';
+ let eyes='<ellipse cx="50" cy="50" rx="4.2" ry="5" fill="'+S+'"/><circle cx="51.6" cy="47.8" r="1.6" fill="#fff"/><ellipse cx="70" cy="50" rx="4.2" ry="5" fill="'+S+'"/><circle cx="71.6" cy="47.8" r="1.6" fill="#fff"/>';
+ let mouth='<path d="M56 64 Q60 68 64 64" fill="none" stroke="'+S+'" stroke-width="2.2" stroke-linecap="round"/>';
+ if(e==='cheer'){eyes='<path d="M45 51 Q50 44 55 51 M65 51 Q70 44 75 51" fill="none" stroke="'+S+'" stroke-width="3" stroke-linecap="round"/>';mouth='<path d="M55 63.5 Q60 71 65 63.5Z" fill="#c4504a" stroke="'+S+'" stroke-width="2" stroke-linejoin="round"/>'}
+ else if(e==='wow'){mouth='<ellipse cx="60" cy="65.5" rx="3" ry="3.8" fill="#c4504a" stroke="'+S+'" stroke-width="2"/>'}
+ else if(e==='sleep'){eyes='<path d="M45 51 Q50 55 55 51 M65 51 Q70 55 75 51" fill="none" stroke="'+S+'" stroke-width="2.6" stroke-linecap="round"/>';mouth='<path d="M57 65 h6" stroke="'+S+'" stroke-width="2.2" stroke-linecap="round"/>'}
+ const flag=o.flag?'<line x1="98" y1="104" x2="98" y2="40" stroke="'+S+'" stroke-width="3" stroke-linecap="round"/><path d="M98 40 L118 47 L98 55Z" fill="#f2b84b" stroke="'+S+'" stroke-width="2" stroke-linejoin="round"/>':'';
+ return '<ellipse cx="60" cy="113" rx="27" ry="4.5" fill="#000" opacity=".13"/>'+flag+
+ '<path d="M86 75 q11 -9 10 3 q-3 4 -9 1z" fill="'+W+'" stroke="'+S+'" stroke-width="2.3" stroke-linejoin="round"/>'+
+ '<rect x="42" y="88" width="11" height="24" rx="5.5" fill="'+W+'" stroke="'+S+'" stroke-width="2.4"/><rect x="67" y="88" width="11" height="24" rx="5.5" fill="'+W+'" stroke="'+S+'" stroke-width="2.4"/>'+
+ '<path d="M42.2 104 h10.6 v2.5 a5.3 5.3 0 0 1 -10.6 0z M67.2 104 h10.6 v2.5 a5.3 5.3 0 0 1 -10.6 0z" fill="'+S+'"/>'+
+ '<ellipse cx="60" cy="83" rx="29" ry="20" fill="'+W+'" stroke="'+S+'" stroke-width="2.5"/>'+
+ '<path d="M50 34 C45 19 31 20 35 31" fill="none" stroke="'+S+'" stroke-width="9" stroke-linecap="round"/><path d="M50 34 C45 19 31 20 35 31" fill="none" stroke="'+H+'" stroke-width="5" stroke-linecap="round"/>'+
+ '<path d="M70 34 C75 19 89 20 85 31" fill="none" stroke="'+S+'" stroke-width="9" stroke-linecap="round"/><path d="M70 34 C75 19 89 20 85 31" fill="none" stroke="'+H+'" stroke-width="5" stroke-linecap="round"/>'+
+ '<ellipse cx="33" cy="50" rx="12" ry="6.5" transform="rotate(-20 33 50)" fill="'+W+'" stroke="'+S+'" stroke-width="2.4"/><ellipse cx="32" cy="50.5" rx="6.5" ry="3" transform="rotate(-20 33 50)" fill="#f6b8b0"/>'+
+ '<ellipse cx="87" cy="50" rx="12" ry="6.5" transform="rotate(20 87 50)" fill="'+W+'" stroke="'+S+'" stroke-width="2.4"/><ellipse cx="88" cy="50.5" rx="6.5" ry="3" transform="rotate(20 87 50)" fill="#f6b8b0"/>'+
+ '<circle cx="60" cy="51" r="23" fill="'+W+'" stroke="'+S+'" stroke-width="2.5"/>'+
+ '<path d="M51 31 q4 -9 9 -2 q4 -8 9 1 q-9 4 -18 1z" fill="'+W+'" stroke="'+S+'" stroke-width="2.2" stroke-linejoin="round"/>'+
+ eyes+'<ellipse cx="43" cy="59" rx="5" ry="3" fill="#f59b95" opacity=".6"/><ellipse cx="77" cy="59" rx="5" ry="3" fill="#f59b95" opacity=".6"/>'+
+ '<ellipse cx="60" cy="62" rx="10.5" ry="7.5" fill="#ffe6d8" stroke="'+S+'" stroke-width="2"/><ellipse cx="60" cy="59" rx="3.2" ry="2.2" fill="'+S+'"/>'+mouth+
+ '<path d="M38 71 q22 11 44 0 l1.5 7.5 q-23 12 -47 0z" fill="'+sc+'" stroke="'+S+'" stroke-width="2.2" stroke-linejoin="round"/><path d="M69 79 l7 15 l-8.5 1.5 l-3.5 -15z" fill="'+sc+'" stroke="'+S+'" stroke-width="2.2" stroke-linejoin="round"/>'+
+ '<path d="M55.5 71 q4.5 12 9 0" fill="'+W+'" stroke="'+S+'" stroke-width="2.2" stroke-linejoin="round"/>';}
+function pip(o){o=o||{};return '<svg viewBox="0 0 120 120" class="pip '+(o.cls||'')+'" aria-hidden="true">'+pipBody(o)+'</svg>'}
+
+/* ---------- mountain ---------- */
+let mtnN=0;
+function mountain(prog,camps,color,opts){opts=opts||{};const id='mt'+(++mtnN),p=pathPoint(prog),dk=shade(color,-28);
+ const dots=camps.map((d,i)=>{const q=pathPoint((i+1)/(camps.length+0.0001));return '<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="5.2" fill="'+(d?'#fff':dk)+'" stroke="#fff" stroke-width="2.4"/>'}).join('');
+ const top=prog>=1;
+ return '<svg viewBox="0 0 300 200" class="mtn" role="img" aria-label="'+pct(prog)+'% of the way up">'+
+ '<defs><linearGradient id="'+id+'s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky)"/><stop offset="1" style="stop-color:var(--card)"/></linearGradient>'+
+ '<linearGradient id="'+id+'m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+shade(color,12)+'"/><stop offset="1" stop-color="'+dk+'"/></linearGradient></defs>'+
+ '<rect width="300" height="200" fill="url(#'+id+'s)"/>'+
+ '<circle cx="250" cy="42" r="15" fill="#f9d77e"/>'+
+ (opts.clouds!==false?'<g fill="#fff" opacity=".85"><ellipse cx="52" cy="46" rx="20" ry="7"/><ellipse cx="64" cy="41" rx="12" ry="8"/><ellipse cx="236" cy="78" rx="16" ry="5"/></g>':'')+
+ '<path d="M-10 200 L56 112 L104 152 L150 98 L208 144 L252 104 L310 200Z" fill="'+color+'" opacity=".22"/>'+
+ '<path d="M14 196 L150 26 L286 196Z" fill="url(#'+id+'m)"/>'+
+ '<path d="M150 26 L126 56 L139 50 L150 62 L161 50 L174 56Z" fill="#fff" opacity=".96"/>'+
+ '<polyline points="'+TRAIL.map(x=>x.join(',')).join(' ')+'" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round" opacity=".85"/>'+
+ dots+
+ '<line x1="150" y1="28" x2="150" y2="4" stroke="#3d2e2a" stroke-width="2.5"/><path d="M150 4 L171 9.5 L150 15Z" fill="'+(top?'#f2b84b':'#fff')+'" stroke="#3d2e2a" stroke-width="1.5"/>'+
+ '<g transform="translate('+(p[0]-19).toFixed(1)+','+(p[1]-37).toFixed(1)+') scale(.32)">'+pipBody({expr:top?'cheer':'happy'})+'</g>'+
+ '<rect y="193" width="300" height="7" fill="'+dk+'"/></svg>';}
+
+/* ---------- state ---------- */
+let S,onb=null;
+function blank(){return{v:1,name:'',word:'',year:2027,theme:'light',goals:[],weeks:{},wins:[],checkins:{},vision:[],onboarded:false,example:false}}
+function load(){let r=null;try{r=localStorage.getItem(KEY)}catch(e){}if(r){try{S=Object.assign(blank(),JSON.parse(r));return}catch(e){}}S=window.KEPT_DEMO?sample():blank()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save. Browser storage may be full: try removing a vision board photo.')}}
+function goal(id){return S.goals.find(g=>g.id===id)}
+function step(g,id){return g&&g.steps.find(s=>s.id===id)}
+function makeGoal(t,e,a,why,steps){const start=startMonthFor(S.year,new Date()),ms=spreadMonths(steps.length,S.year,start);return{id:uid(),title:t,emoji:e,area:a,why:why||'',steps:steps.map((x,i)=>({id:uid(),text:x,month:ms[i],done:false,doneAt:''}))}}
+function sample(){const Y=2027,m=k=>Y+'-'+pad2(k);
+ const mk=(t,e,a,why,st)=>({id:uid(),title:t,emoji:e,area:a,why,steps:st.map(([x,mo,d])=>({id:uid(),text:x,month:mo?m(mo):'',done:!!d,doneAt:d?Y+'-'+pad2(mo)+'-'+pad2(d):''}))});
+ const goals=[
+ mk('Save a $3,000 emergency fund','💰','money','So a surprise bill is just a bill, not a crisis.',[['Open a separate savings account',1,9],['Save the first $500',2,24],['Set up a $250 monthly auto-transfer',3,2],['Reach $1,500',6],['Reach $2,250',9],['Reach $3,000 and celebrate',12]]),
+ mk('Run my first 5K','🏃','health','I want to feel strong, not just busy.',[['Get comfy running shoes',1,14],['Walk 30 minutes, 3 times a week',2,20],['Start a couch-to-5K plan',3,6],['Run 2K without stopping',4,11],['Run 4K',5],['Sign up for a 5K race',6],['Run the race!',7]]),
+ mk('Read 24 books','📚','growth','More stories, less scrolling.',[['Make my 2027 reading list',1,3],['Finish book 4',2,27],['Finish book 8',4],['Finish book 12',6],['Finish book 16',8],['Finish book 20',10],['Finish book 24',12]]),
+ mk('Plan a trip to Portugal','✈️','fun','Sunshine, tiles and pastel de nata with my sister.',[['Pick the dates with Mia',2,12],['Set a trip budget',3,15],['Book flights',4],['Book a place to stay',5],['Make a must-see list',7],['Go!',9]]),
+ mk('Build a calmer sleep routine','😴','wellbeing','Better mornings start the night before.',[['Phone out of the bedroom',1,20],['Lights out by 11, 5 nights a week',2,15],['Morning sunlight walk',4,20],['No caffeine after 2pm',5],['Sleep 7+ hours most nights',6]])];
+ const s=(gi,i)=>goals[gi].steps[i].id;
+ const wins=[];goals.forEach(g=>g.steps.forEach(x=>{if(x.done)wins.push({id:uid(),text:'Done: '+x.text,date:x.doneAt,goalId:g.id,auto:x.id})}));
+ [['Said no to a meeting I didn\'t need','2027-01-21'],['Cooked at home 5 days in a row','2027-02-08'],['Asked for help at work instead of struggling','2027-03-11'],['Took a real lunch break all week','2027-03-19'],['Walked in the rain and actually liked it','2027-04-06'],['Had a hard conversation, kindly','2027-04-15']].forEach(([t,d])=>wins.push({id:uid(),text:t,date:d,goalId:''}));
+ const wk={};wk[weekKey(new Date())]=[s(1,4),s(3,2),s(4,2)];
+ return{v:1,name:'Sam',word:'Brave',year:Y,theme:'light',goals,weeks:wk,wins,example:true,onboarded:true,
+ checkins:{Q1:{mood:3,well:'Saved my first $1,000 and kept walking even in February.',hard:'Reading slipped when work got busy.',change:'Audiobooks on my walks.',date:'2027-03-29'}},
+ vision:[{id:uid(),kind:'quote',text:'Brave, not perfect.',color:'#2f5d50'},{id:uid(),kind:'emoji',emoji:'🌅',text:'Lisbon in September',color:'#f7d9c4'},{id:uid(),kind:'emoji',emoji:'🏅',text:'My first race medal',color:'#fde9b8'},{id:uid(),kind:'quote',text:'Small steps still climb mountains.',color:'#f08a4b'},{id:uid(),kind:'emoji',emoji:'🛋️',text:'A calm, cozy home',color:'#dcecf7'},{id:uid(),kind:'emoji',emoji:'📖',text:'24 books, one cup of tea at a time',color:'#e6dcf5'},{id:uid(),kind:'quote',text:'Rest is part of the climb.',color:'#5b7fd1'},{id:uid(),kind:'emoji',emoji:'💰',text:'A $3,000 safety net',color:'#d9efe2'}]};}
+
+/* ---------- helpers ---------- */
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2600)}
+function confetti(n){const cs=['#f08a4b','#f2b84b','#3f8f6b','#5b7fd1','#e0668f','#3aa3a8'];for(let i=0;i<(n||70);i++){const c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=cs[i%cs.length];c.style.animationDuration=(1.6+Math.random()*1.6)+'s';c.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3800)}}
+function openModal(h){$('#modal').innerHTML='<button class="x close" data-act="close" aria-label="Close">✕</button>'+h;$('#ov').classList.add('on')}
+function closeModal(){$('#ov').classList.remove('on');$('#modal').innerHTML=''}
+function themeNow(){const q=new URLSearchParams(location.search).get('theme');return q||S.theme||'light'}
+function greet(){const h=new Date().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'}
+
+function toggleStep(gid,sid){const g=goal(gid),s=step(g,sid);if(!s)return;const before=goalProgress(g);s.done=!s.done;
+ if(s.done){s.doneAt=ymd(new Date());S.wins.push({id:uid(),text:'Done: '+s.text,date:s.doneAt,goalId:g.id,auto:s.id});
+  if(goalProgress(g)>=1&&before<1){save();render();summitModal(g);return}
+  toast('Pip climbed higher! 🐐');confetti(30)}
+ else{s.doneAt='';S.wins=S.wins.filter(w=>w.auto!==s.id)}
+ save();render()}
+function summitModal(g){confetti(140);openModal('<div style="text-align:center">'+pip({expr:'cheer',flag:true,cls:'hop'}).replace('class="pip','style="width:170px;height:170px" class="pip')+'<h1 style="margin-top:6px">Summit reached!</h1><p class="mute" style="font-size:18px">'+esc(g.emoji+' '+g.title)+'<br>Every single step, done. Pip is so proud of you.</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn sun" data-act="close">Plant the flag 🚩</button></div></div>')}
+
+/* ---------- views ---------- */
+function vHome(){const now=new Date(),yp=yearProgress(S.year,now),op=overallProgress(S.goals),wk=weekKey(now);
+ const focus=(S.weeks[wk]||[]).map(id=>{for(const g of S.goals){const s=step(g,id);if(s)return{g,s}}return null}).filter(Boolean);
+ const before=daysUntilYear(S.year,now);
+ const yline=before>0?S.year+' starts in <b>'+before+' day'+(before===1?'':'s')+'</b>. Perfect time to plan.':yp>=1?S.year+' is complete. Look how far you climbed.':S.year+' is <b>'+pct(yp)+'%</b> done. You\'re <b>'+pct(op)+'%</b> of the way up.';
+ let h='';
+ if(S.example&&!window.KEPT_DEMO)h+='<div class="banner"><span>You\'re exploring example data. Ready to plan your own year?</span><button class="btn sm" data-act="startown">Start my own plan</button></div>';
+ h+='<section class="card hero"><div><h1>'+greet()+(S.name?', '+esc(S.name):'')+'</h1>'+(S.word?'<div class="word">Word of the year: <b>'+esc(S.word)+'</b></div>':'')+
+ '<p style="margin:14px 0 0;font-size:17px">'+yline+'</p>'+
+ '<div class="lbl"><span>📅 '+S.year+' so far</span><span>'+pct(yp)+'%</span></div><div class="bar gold"><i style="width:'+pct(yp)+'%"></i></div>'+
+ '<div class="lbl"><span>🏔️ Your goals</span><span>'+pct(op)+'%</span></div><div class="bar"><i style="width:'+pct(op)+'%"></i></div>'+
+ '<p class="mute sm" style="margin-top:12px">'+S.goals.length+' goal'+(S.goals.length===1?'':'s')+' · '+S.goals.reduce((a,g)=>a+g.steps.filter(s=>s.done).length,0)+' steps done · '+S.wins.length+' wins in the jar</p></div>'+
+ '<div>'+mountain(op,S.goals.map(g=>goalProgress(g)>=1),'#3f7a68')+'</div></section>';
+ h+='<div class="grid2" style="margin-top:20px"><section class="card"><div class="row" style="justify-content:space-between"><h2>This week\'s steps</h2><span class="chip">Week of '+MON[+wk.slice(5,7)-1]+' '+(+wk.slice(8))+'</span></div><p class="mute sm" style="margin:4px 0 0">Pick up to 3 small steps. That\'s it. That\'s the plan.</p><div class="focus">';
+ focus.forEach(({g,s})=>{h+='<div class="fitem'+(s.done?' done':'')+'"><button class="tick'+(s.done?' on':'')+'" data-act="toggle" data-g="'+g.id+'" data-s="'+s.id+'" aria-label="Done">'+(s.done?'✓':'')+'</button><div class="t"><b>'+esc(s.text)+'</b><span>'+g.emoji+' '+esc(g.title)+'</span></div><button class="x" data-act="unfocus" data-s="'+s.id+'" aria-label="Remove">✕</button></div>'});
+ if(focus.length<3)h+='<button class="add" data-act="pick">+ Pick a step for this week</button>';
+ h+='</div>';
+ if(focus.length&&focus.every(f=>f.s.done))h+='<div class="note" style="margin-top:14px">'+pip({expr:'cheer'})+'<div><b>All done this week!</b><br><span class="mute sm">Rest counts too. Pip is having a snack.</span></div></div>';
+ else if(!S.goals.length)h+='<div class="note" style="margin-top:14px">'+pip({expr:'wow'})+'<div><b>No goals yet</b><br><a href="#goals" class="mute sm">Add your first goal →</a></div></div>';
+ h+='</section><div class="stack">';
+ const od=overdueSteps(S.goals,now);
+ if(od.length)h+='<section class="card note">'+pip({expr:'wow'})+'<div style="flex:1"><b>'+od.length+' step'+(od.length===1?'':'s')+' from earlier months</b><br><span class="mute sm">No guilt. Plans move. Bring '+(od.length===1?'it':'them')+' into '+MONL[now.getMonth()]+'?</span><div class="row" style="margin-top:8px"><button class="btn sm" data-act="carry">Move to '+MON[now.getMonth()]+'</button><a class="btn sm ghost" href="#year">See year</a></div></div></section>';
+ const q=[1,2,3,4].find(q=>checkinOpen(S.year,q,now)&&!S.checkins['Q'+q]);
+ if(q)h+='<section class="card note">'+pip({expr:'happy'})+'<div style="flex:1"><b>Your Q'+q+' check-in is ready</b><br><span class="mute sm">5 minutes to look back, then adjust the trail.</span><div style="margin-top:8px"><button class="btn sm sun" data-act="checkin" data-q="'+q+'">Check in</button></div></div></section>';
+ h+='<section class="card"><h3>✨ Log a small win</h3><p class="mute sm" style="margin:2px 0 10px">Wins don\'t have to be big. Drank water? Counts.</p><div class="row" style="flex-wrap:nowrap"><input class="inp" id="win-text" placeholder="I finally..." maxlength="140"><button class="btn" data-act="addwin">Add</button></div></section>';
+ h+='</div></div>';
+ if(S.goals.length){h+='<div class="row" style="justify-content:space-between;margin-top:26px"><h2>Your mountains</h2><a href="#goals" class="mute sm">All goals →</a></div><div class="gcards">'+S.goals.map(gcard).join('')+'</div>'}
+ return h}
+function gcard(g){const p=goalProgress(g),n=nextStep(g);return '<a class="gcard" href="#goal/'+g.id+'">'+mountain(p,g.steps.map(s=>s.done),areaColor(g.area),{clouds:false})+'<div class="b"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>'+g.emoji+' '+esc(g.title)+'</h3><span class="pc">'+pct(p)+'%</span></div><div class="nx">'+(n?'Next: '+esc(n.text):'🚩 Summit reached!')+'</div></div></a>'}
+function vGoals(){return '<div class="row" style="justify-content:space-between"><div><h1>Your goals</h1><p class="mute" style="margin:4px 0 0">Each goal is a mountain. Each step is a camp on the way up.</p></div><button class="btn sun" data-act="newgoal">+ New goal</button></div><div class="gcards" style="margin-top:20px">'+S.goals.map(gcard).join('')+'<button class="gcard new" data-act="newgoal"><div><div style="font-size:40px">⛰️</div>Add a goal<br><span class="sm">Pick from 12 ideas or write your own</span></div></button></div>'}
+function monthOpts(sel){let o='<option value=""'+(sel?'':' selected')+'>Any time</option>';for(let i=1;i<=12;i++){const v=S.year+'-'+pad2(i);o+='<option value="'+v+'"'+(sel===v?' selected':'')+'>'+MON[i-1]+'</option>'}if(sel&&sel.slice(0,4)!==String(S.year))o+='<option value="'+sel+'" selected>'+MON[+sel.slice(5)-1]+' '+sel.slice(0,4)+'</option>';return o}
+function vGoal(id){const g=goal(id)||(/^\d$/.test(id||'')?S.goals[+id]:null);if(!g)return '<p>That goal is gone. <a href="#goals">Back to goals</a></p>';const p=goalProgress(g),c=areaColor(g.area);
+ let h='<a href="#goals" class="mute sm" style="text-decoration:none">← All goals</a><div class="gtop" style="margin-top:10px"><div><span class="chip"><span class="area" style="background:'+c+'"></span>'+(AREAS[g.area]||AREAS.growth).n+'</span><h1 style="margin-top:10px">'+g.emoji+' '+esc(g.title)+'</h1>'+(g.why?'<p style="font-size:17px;margin:10px 0 0"><span class="mute">Why it matters:</span> '+esc(g.why)+'</p>':'')+
+ '<div class="lbl"><span>'+g.steps.filter(s=>s.done).length+' of '+g.steps.length+' steps</span><span>'+pct(p)+'%</span></div><div class="bar"><i style="width:'+pct(p)+'%;background:'+c+'"></i></div>'+
+ (p>=1?'<div class="summit">🚩 Summit reached! Every step done.</div>':'')+
+ '<div class="row" style="margin-top:16px"><button class="btn sm ghost" data-act="editgoal" data-g="'+g.id+'">✏️ Edit goal</button><button class="btn sm ghost" data-act="delgoal" data-g="'+g.id+'">🗑️ Delete</button></div></div>'+
+ '<div class="card" style="padding:10px">'+mountain(p,g.steps.map(s=>s.done),c)+'</div></div>';
+ h+='<section class="card" style="margin-top:20px"><h2>Steps to the top</h2><p class="mute sm" style="margin:4px 0 0">Click a step to rename it. Give it a month, or leave it for "any time".</p><div class="steps">';
+ g.steps.forEach((s,i)=>{h+='<div class="srow'+(s.done?' done':'')+'"><button class="tick'+(s.done?' on':'')+'" data-act="toggle" data-g="'+g.id+'" data-s="'+s.id+'" aria-label="Done">'+(s.done?'✓':'')+'</button><input class="stxt" data-ch="stext" data-g="'+g.id+'" data-s="'+s.id+'" value="'+esc(s.text)+'" maxlength="120"><select data-ch="smonth" data-g="'+g.id+'" data-s="'+s.id+'">'+monthOpts(s.month)+'</select><button class="mini" data-act="mv" data-d="-1" data-g="'+g.id+'" data-s="'+s.id+'" '+(i?'':'disabled')+' aria-label="Move up">▲</button><button class="mini" data-act="mv" data-d="1" data-g="'+g.id+'" data-s="'+s.id+'" '+(i<g.steps.length-1?'':'disabled')+' aria-label="Move down">▼</button><button class="mini" data-act="delstep" data-g="'+g.id+'" data-s="'+s.id+'" aria-label="Delete step">✕</button></div>'});
+ h+='</div><div class="row" style="margin-top:12px;flex-wrap:nowrap"><input class="inp" id="ns-text" placeholder="Add a small step..." maxlength="120"><select class="inp" id="ns-month" style="width:auto">'+monthOpts('')+'</select><button class="btn" data-act="addstep" data-g="'+g.id+'">Add</button></div><p class="mute sm" style="margin:10px 0 0">Tip: if a step feels heavy, split it in two. Smaller steps are easier to start.</p></section>';
+ return h}
+function vYear(){const now=new Date(),cur=monthKey(now);
+ let h='<h1>'+S.year+', month by month</h1><p class="mute" style="margin:4px 0 0">Every step with a month shows up here. Tick them off as you go.</p><div class="qrow">';
+ for(let q=1;q<=4;q++){const d=S.checkins['Q'+q],open=checkinOpen(S.year,q,now),od=checkinOpenDate(S.year,q);
+  h+='<div class="q'+(d?' done':open?' open':'')+'"><b>Q'+q+' check-in</b>'+(d?'<span class="sm">'+MOODS[(d.mood||3)-1]+' Done</span><div style="margin-top:6px"><button class="btn sm ghost" data-act="checkin" data-q="'+q+'">View</button></div>':open?'<span class="sm mute">Ready when you are</span><div style="margin-top:6px"><button class="btn sm sun" data-act="checkin" data-q="'+q+'">Check in</button></div>':'<span class="sm mute">Opens '+MON[od.getMonth()]+' '+od.getDate()+'</span>')+'</div>'}
+ h+='</div><div class="months">';
+ for(let i=1;i<=12;i++){const ym=S.year+'-'+pad2(i),list=stepsForMonth(S.goals,ym),done=list.filter(x=>x.s.done).length;
+  h+='<div class="mon'+(ym===cur?' now':ym<cur?' past':'')+'"><h3>'+MONL[i-1]+(ym===cur?'<span>Now</span>':list.length?'<small class="mute sm">'+done+'/'+list.length+'</small>':'')+'</h3>';
+  list.forEach(({g,s})=>{h+='<button class="ms'+(s.done?' d':ym<cur?' late':'')+'" data-act="toggle" data-g="'+g.id+'" data-s="'+s.id+'"><span class="bx">'+(s.done?'✓':'')+'</span><span>'+g.emoji+'</span><span class="t">'+esc(s.text)+'</span></button>'});
+  if(!list.length)h+='<p class="mute sm" style="margin:8px 0 0">Free month. Breathe.</p>';
+  h+='</div>'}
+ const any=[];S.goals.forEach(g=>g.steps.forEach(s=>{if(!s.month||s.month.slice(0,4)!==String(S.year))any.push({g,s})}));
+ h+='</div>';
+ if(any.length){h+='<section class="card" style="margin-top:16px"><h3>Any time</h3>';any.forEach(({g,s})=>{h+='<button class="ms'+(s.done?' d':'')+'" data-act="toggle" data-g="'+g.id+'" data-s="'+s.id+'"><span class="bx">'+(s.done?'✓':'')+'</span><span>'+g.emoji+'</span><span class="t">'+esc(s.text)+(s.month?' <small class="mute">('+MON[+s.month.slice(5)-1]+' '+s.month.slice(0,4)+')</small>':'')+'</span></button>'});h+='</section>'}
+ return h}
+function tileHTML(t,edit){const x=edit?'<button class="x" data-act="deltile" data-id="'+t.id+'" aria-label="Remove">✕</button>':'';
+ if(t.kind==='img')return '<div class="tile img"><img src="'+t.img+'" alt="'+esc(t.text||'Vision board photo')+'">'+(t.text?'<b>'+esc(t.text)+'</b>':'')+x+'</div>';
+ if(t.kind==='emoji')return '<div class="tile emoji" style="background:'+t.color+';color:'+(isDark(t.color)?'#fff':'#23302b')+'"><div class="e">'+esc(t.emoji)+'</div>'+(t.text?'<b>'+esc(t.text)+'</b>':'')+x+'</div>';
+ return '<div class="tile quote" style="background:'+t.color+';color:'+(isDark(t.color)?'#fff':'#23302b')+'">'+esc(t.text)+x+'</div>'}
+function vVision(){let h='<div class="row" style="justify-content:space-between"><div><h1>Vision board</h1><p class="mute" style="margin:4px 0 0">How you want '+S.year+' to feel. Words, emoji and your own photos.</p></div><div class="row"><button class="btn ghost" data-act="printvision">🖨️ Print</button><button class="btn sun" data-act="addtile">+ Add to board</button></div></div>';
+ if(!S.vision.length)h+='<section class="card note" style="margin-top:18px">'+pip({expr:'wow'})+'<div><b>Your board is empty</b><br><span class="mute sm">Start with your word of the year, a place you want to go, or a photo that makes you smile.</span></div></section>';
+ h+='<div class="vgrid">'+S.vision.map(t=>tileHTML(t,true)).join('')+'</div>';return h}
+function jarSVG(){const n=S.wins.length,show=Math.min(n,56);let d='';
+ for(let i=0;i<show;i++){const row=Math.floor(i/7),col=i%7,x=62+col*21+(row%2?10:0)+((i*37)%5-2),y=273-row*19+((i*13)%4-2),w=S.wins[i],g=w&&w.goalId?goal(w.goalId):null,c=g?areaColor(g.area):'#f2b84b';
+  if(row%2&&col===6)continue;d+='<circle cx="'+x+'" cy="'+y+'" r="9.2" fill="'+c+'"/><circle cx="'+(x-3)+'" cy="'+(y-3)+'" r="2.6" fill="#fff" opacity=".55"/>'}
+ return '<svg viewBox="0 0 260 300" class="jar" role="img" aria-label="'+n+' wins in the jar"><rect x="58" y="26" width="144" height="20" rx="7" fill="#f2b84b" stroke="#3d2e2a" stroke-width="2.5"/>'+d+'<path d="M64 46 h132 v16 q0 8 -8 12 q32 18 32 60 v130 q0 24 -24 24 h-144 q-24 0 -24 -24 v-130 q0 -42 32 -60 q-8 -4 -8 -12z" fill="rgba(220,236,247,.28)" stroke="#3d2e2a" stroke-width="3"/><path d="M52 150 v90" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".5"/></svg>'}
+function vWins(){const by={};S.wins.slice().sort((a,b)=>b.date.localeCompare(a.date)).forEach(w=>{const k=w.date.slice(0,7);(by[k]=by[k]||[]).push(w)});
+ let h='<h1>Wins jar</h1><p class="mute" style="margin:4px 0 0">Every step you finish drops a marble in. Add the little wins too.</p><div class="grid2" style="margin-top:18px;grid-template-columns:1fr 1.3fr"><section class="card" style="text-align:center">'+jarSVG()+'<h2 style="margin-top:8px">'+S.wins.length+' win'+(S.wins.length===1?'':'s')+'</h2><p class="mute sm">'+(S.wins.length>56?'The jar is overflowing. Pip had to get a bigger jar.':'Fill it up. Pip is counting.')+'</p></section><section class="card"><h3>Add a win</h3><div class="row" style="margin-top:10px;flex-wrap:nowrap"><input class="inp" id="win-text" placeholder="Today I..." maxlength="140"><select class="inp" id="win-goal" style="width:auto"><option value="">No goal</option>'+S.goals.map(g=>'<option value="'+g.id+'">'+g.emoji+' '+esc(g.title.slice(0,24))+'</option>').join('')+'</select><button class="btn" data-act="addwin">Add</button></div>';
+ Object.keys(by).forEach(k=>{h+='<h3 style="margin-top:18px">'+MONL[+k.slice(5)-1]+' '+k.slice(0,4)+'</h3><div class="wlist">'+by[k].map(w=>{const g=w.goalId&&goal(w.goalId);return '<div class="win"><span>'+(g?g.emoji:'⭐')+'</span><div class="t">'+esc(w.text)+'<br><small>'+MON[+w.date.slice(5,7)-1]+' '+(+w.date.slice(8))+'</small></div>'+(w.auto?'':'<button class="x" data-act="delwin" data-id="'+w.id+'" aria-label="Remove">✕</button>')+'</div>'}).join('')+'</div>'});
+ if(!S.wins.length)h+='<p class="mute" style="margin-top:16px">No wins yet. Your first one is closer than you think.</p>';
+ return h+'</section></div>'}
+function vSettings(){const yrs=[2026,2027,2028,2029,2030];return '<h1>Settings</h1><div class="grid2" style="margin-top:18px"><section class="card"><h2>You</h2><div class="field"><label>Your name</label><input class="inp" data-ch="name" value="'+esc(S.name)+'" maxlength="40" placeholder="So Pip can say hi"></div><div class="field"><label>Word of the year</label><input class="inp" data-ch="word" value="'+esc(S.word)+'" maxlength="24"><div class="words">'+WORDS.map(w=>'<button data-act="setword" data-w="'+w+'" class="'+(S.word===w?'on':'')+'">'+w+'</button>').join('')+'</div></div><div class="field"><label>Planning year</label><select class="inp" data-ch="year" style="width:auto">'+yrs.map(y=>'<option'+(S.year===y?' selected':'')+'>'+y+'</option>').join('')+'</select><p class="mute sm" style="margin:6px 0 0">Starting a new year? Export a backup first, then switch the year and add fresh goals.</p></div><div class="field"><label>Look</label><div class="tabs" style="margin:0"><button data-act="theme" data-t="light" class="'+(themeNow()==='light'?'on':'')+'">☀️ Light</button><button data-act="theme" data-t="dark" class="'+(themeNow()==='dark'?'on':'')+'">🌙 Dark</button></div></div></section>'+
+ '<div class="stack"><section class="card"><h2>Print</h2><p class="mute sm" style="margin:4px 0 10px">A one-page plan for the fridge, or your vision board.</p><div class="row"><button class="btn" data-act="printplan">🖨️ Print my '+S.year+' plan</button><button class="btn ghost" data-act="printvision">🌈 Print vision board</button></div></section>'+
+ '<section class="card"><h2>Keep it safe</h2><p class="mute sm" style="margin:4px 0 10px">Summit saves in this browser on this device. Nothing is uploaded. Export a backup now and then, especially before clearing your browser data.</p><div class="row"><button class="btn" data-act="export">⬇️ Export backup</button><button class="btn ghost" data-act="import">⬆️ Import backup</button></div></section>'+
+ '<section class="card"><h2>Start over</h2><div class="row" style="margin-top:10px"><button class="btn ghost" data-act="example" id="load-example">👀 Show example data</button><button class="btn danger" data-act="reset">Erase everything</button></div></section></div></div>'}
+
+/* ---------- modals ---------- */
+function pickModal(){const wk=weekKey(new Date()),cur=S.weeks[wk]||[];let h='<h2>Pick a step for this week</h2><p class="mute sm">The next few steps from each goal. Choose one that feels doable.</p>';let any=false;
+ S.goals.forEach(g=>{const list=g.steps.filter(s=>!s.done&&!cur.includes(s.id)).slice(0,3);if(!list.length)return;any=true;h+='<h3 style="margin-top:16px">'+g.emoji+' '+esc(g.title)+'</h3><div class="ideas" style="grid-template-columns:1fr">'+list.map(s=>'<button class="idea" data-act="addfocus" data-s="'+s.id+'"><span>➕</span><span>'+esc(s.text)+(s.month?' <small class="mute">· '+MON[+s.month.slice(5)-1]+'</small>':'')+'</span></button>').join('')+'</div>'});
+ if(!any)h+='<p style="margin-top:16px">No open steps right now. <a href="#goals" data-act="close">Add a goal or step →</a></p>';openModal(h)}
+let gform=null;
+function goalModal(g){gform=g?{id:g.id,title:g.title,emoji:g.emoji,area:g.area,why:g.why,tab:'own'}:{id:null,title:'',emoji:'🎯',area:'growth',why:'',tab:'ideas'};drawGoalModal()}
+function drawGoalModal(){const f=gform;let h='<h2>'+(f.id?'Edit goal':'New goal')+'</h2>';
+ if(!f.id)h+='<div class="tabs"><button data-act="gtab" data-t="ideas" class="'+(f.tab==='ideas'?'on':'')+'">💡 Ideas</button><button data-act="gtab" data-t="own" class="'+(f.tab==='own'?'on':'')+'">✍️ My own</button></div>';
+ if(f.tab==='ideas'&&!f.id){h+='<p class="mute sm" style="margin:12px 0 0">Each idea comes with small steps spread over the year. You can change everything after.</p><div class="ideas">'+IDEAS.map((x,i)=>'<button class="idea" data-act="idea" data-i="'+i+'"><span class="e">'+x.e+'</span><span>'+esc(x.t)+'</span></button>').join('')+'</div>'}
+ else{h+='<div class="field"><label>Goal</label><input class="inp" id="gf-title" value="'+esc(f.title)+'" maxlength="80" placeholder="e.g. Learn to bake bread"></div><div class="field"><label>Icon</label><div class="emojis">'+EMOJIS.map(e=>'<button data-act="gemoji" data-e="'+e+'" class="'+(f.emoji===e?'on':'')+'">'+e+'</button>').join('')+'</div></div><div class="field"><label>Area of life</label><div class="words" style="margin:0">'+Object.keys(AREAS).map(a=>'<button data-act="garea" data-a="'+a+'" class="'+(f.area===a?'on':'')+'" style="'+(f.area===a?'background:'+AREAS[a].c+';border-color:'+AREAS[a].c:'')+'">'+AREAS[a].n+'</button>').join('')+'</div></div><div class="field"><label>Why does it matter to you?</label><input class="inp" id="gf-why" value="'+esc(f.why)+'" maxlength="140" placeholder="Future you will read this on hard days"></div><div class="row" style="margin-top:18px;justify-content:flex-end"><button class="btn" data-act="gsave">'+(f.id?'Save':'Create goal')+'</button></div>'}
+ openModal(h)}
+function readGoalForm(){const t=$('#gf-title'),w=$('#gf-why');if(t)gform.title=t.value;if(w)gform.why=w.value}
+let ci=null;
+function checkinModal(q){const d=S.checkins['Q'+q]||{};ci={q,mood:d.mood||0};let h='<div class="note">'+pip({expr:'happy'})+'<div><h2>Q'+q+' check-in</h2><p class="mute sm" style="margin:2px 0 0">'+MON[(q-1)*3]+' to '+MON[q*3-1]+' '+S.year+'. Honest, not perfect.</p></div></div><div class="field"><label>How did this quarter feel?</label><div class="moods">'+MOODS.map((m,i)=>'<button data-act="mood" data-m="'+(i+1)+'" class="'+(ci.mood===i+1?'on':'')+'">'+m+'</button>').join('')+'</div></div>'+
+ '<div class="field"><label>What went well?</label><textarea class="inp" id="ci-well" maxlength="600">'+esc(d.well||'')+'</textarea></div><div class="field"><label>What was hard?</label><textarea class="inp" id="ci-hard" maxlength="600">'+esc(d.hard||'')+'</textarea></div><div class="field"><label>What will I change next quarter?</label><textarea class="inp" id="ci-change" maxlength="600">'+esc(d.change||'')+'</textarea></div><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn sun" data-act="cisave">Save check-in</button></div>';openModal(h)}
+let vt=null;
+function tileModal(){vt={kind:'quote',color:'#2f5d50',emoji:'🌱',text:'',img:''};drawTile()}
+function drawTile(){const k=vt.kind;let h='<h2>Add to your board</h2><div class="tabs"><button data-act="vkind" data-k="quote" class="'+(k==='quote'?'on':'')+'">💬 Words</button><button data-act="vkind" data-k="emoji" class="'+(k==='emoji'?'on':'')+'">😊 Emoji</button><button data-act="vkind" data-k="img" class="'+(k==='img'?'on':'')+'">📷 Photo</button></div>';
+ if(k==='img')h+='<div class="field"><label>Photo</label><button class="btn ghost" data-act="pickphoto">Choose a photo</button>'+(vt.img?'<img src="'+vt.img+'" style="display:block;max-width:220px;border-radius:14px;margin-top:10px">':'')+'<p class="mute sm" style="margin:6px 0 0">Photos are shrunk to save space and stay on your device.</p></div>';
+ if(k==='emoji')h+='<div class="field"><label>Emoji</label><div class="emojis">'+['🌱','🌅','🏅','🛋️','📖','💰','🏖️','🎓','💪','🧘','🎨','❤️','🏡','✈️','🐶','☕','🌸','⭐'].map(e=>'<button data-act="vemoji" data-e="'+e+'" class="'+(vt.emoji===e?'on':'')+'">'+e+'</button>').join('')+'</div></div>';
+ h+='<div class="field"><label>'+(k==='quote'?'Words':'Caption (optional)')+'</label><input class="inp" id="vt-text" value="'+esc(vt.text)+'" maxlength="80" placeholder="'+(k==='quote'?'Brave, not perfect.':'Lisbon in September')+'"></div>';
+ if(k!=='img')h+='<div class="field"><label>Colour</label><div class="sw">'+TILECOLORS.map(c=>'<button data-act="vcolor" data-c="'+c+'" class="'+(vt.color===c?'on':'')+'" style="background:'+c+'" aria-label="Colour '+c+'"></button>').join('')+'</div></div>';
+ h+='<div class="row" style="justify-content:flex-end;margin-top:18px"><button class="btn sun" data-act="vsave">Add to board</button></div>';openModal(h)}
+function resizeImg(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=640,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.82))};im.onerror=()=>toast('That file isn\'t a photo Summit can read.');im.src=r.result};r.readAsDataURL(file)}
+
+/* ---------- onboarding ---------- */
+function openOnb(){onb={step:1,name:S.name||'',word:S.word||'',picks:[]};drawOnb()}
+function drawOnb(){const o=onb;let h='<div class="onb" style="margin:0 auto">';
+ if(o.step===1)h+=pip({expr:'happy',cls:'hop'})+'<h1>Hi! I\'m Pip.</h1><p style="font-size:17px">I\'m a little mountain goat, and I love a good climb. Tell me your goals for '+S.year+' and we\'ll climb them together, one small step at a time.</p><div class="field" style="text-align:left"><label>What should I call you?</label><input class="inp" id="ob-name" value="'+esc(o.name)+'" maxlength="40" placeholder="Your first name"></div><div class="row" style="justify-content:center;margin-top:18px"><button class="btn sun" data-act="obnext">Let\'s go →</button></div><button class="link" data-act="obexample">Just show me an example first</button>';
+ if(o.step===2)h+=pip({expr:'wow'})+'<h1>Pick a word for '+S.year+'</h1><p>One word to come back to when things get busy.</p><div class="words" style="justify-content:center">'+WORDS.map(w=>'<button data-act="obword" data-w="'+w+'" class="'+(o.word===w?'on':'')+'">'+w+'</button>').join('')+'</div><div class="field" style="text-align:left"><label>Or your own</label><input class="inp" id="ob-word" value="'+(WORDS.includes(o.word)?'':esc(o.word))+'" maxlength="24" placeholder="e.g. Gentle"></div><div class="row" style="justify-content:center;margin-top:18px"><button class="btn ghost" data-act="obback">← Back</button><button class="btn sun" data-act="obnext">Next →</button></div>';
+ if(o.step===3)h+='<h1>Choose up to 3 goals to start</h1><p>Each one comes with small steps spread through the year. You can edit everything and add your own later.</p><div class="ideas" style="text-align:left">'+IDEAS.map((x,i)=>'<button class="idea'+(o.picks.includes(i)?' on':'')+'" data-act="obidea" data-i="'+i+'"><span class="e">'+x.e+'</span><span>'+esc(x.t)+'</span></button>').join('')+'</div><div class="row" style="justify-content:center;margin-top:18px"><button class="btn ghost" data-act="obback">← Back</button><button class="btn sun" data-act="obfinish">'+(o.picks.length?'Start climbing 🏔️':'Skip, I\'ll add my own')+'</button></div>';
+ h+='<div class="dots">'+[1,2,3].map(i=>'<i class="'+(o.step===i?'on':'')+'"></i>').join('')+'</div></div>';$('#modal').innerHTML=h;$('#ov').classList.add('on')}
+function readOnb(){const n=$('#ob-name'),w=$('#ob-word');if(n)onb.name=n.value.trim();if(w&&w.value.trim())onb.word=w.value.trim()}
+
+/* ---------- print + backup ---------- */
+function doPrint(kind){const a=$('#print-area');
+ if(kind==='vision')a.innerHTML='<div class="pp"><h1>My '+S.year+' vision board</h1>'+(S.word?'<p>Word of the year: <b>'+esc(S.word)+'</b></p>':'')+'<div class="pv">'+S.vision.map(t=>tileHTML(t,false)).join('')+'</div></div>';
+ else a.innerHTML='<div class="pp"><h1>'+(S.name?esc(S.name)+'\'s ':'My ')+S.year+' plan</h1>'+(S.word?'<p>Word of the year: <b>'+esc(S.word)+'</b></p>':'')+S.goals.map(g=>'<div class="ppg"><h2>'+g.emoji+' '+esc(g.title)+'</h2>'+(g.why?'<p><i>Why: '+esc(g.why)+'</i></p>':'')+'<ul>'+g.steps.map(s=>'<li><span class="bx">'+(s.done?'✓':'')+'</span>'+esc(s.text)+' <em>'+(s.month?monthName(s.month):'')+'</em></li>').join('')+'</ul></div>').join('')+'<p class="ppf">Made with Summit by KeptApps</p></div>';
+ setTimeout(()=>window.print(),60)}
+function exportBackup(){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='summit-backup-'+ymd(new Date())+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Backup downloaded ✓')}
+$('#importf').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!Array.isArray(d.goals))throw 0;if(!confirm('Replace everything in Summit with this backup?'))return;S=Object.assign(blank(),d);save();render();toast('Backup restored ✓')}catch(x){toast('That file isn\'t a Summit backup.')}};r.readAsText(f);e.target.value=''});
+$('#photof').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;resizeImg(f,u=>{vt.img=u;const t=$('#vt-text');if(t)vt.text=t.value;drawTile()});e.target.value=''});
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,d=el.dataset,now=new Date();
+ switch(a){
+ case 'close':closeModal();break;
+ case 'toggle':toggleStep(d.g,d.s);break;
+ case 'pick':pickModal();break;
+ case 'addfocus':{const wk=weekKey(now);S.weeks[wk]=(S.weeks[wk]||[]).concat(d.s).slice(0,3);save();closeModal();render();toast('Added to this week');break}
+ case 'unfocus':{const wk=weekKey(now);S.weeks[wk]=(S.weeks[wk]||[]).filter(x=>x!==d.s);save();render();break}
+ case 'carry':{const ym=monthKey(now);overdueSteps(S.goals,now).forEach(({s})=>s.month=ym);save();render();toast('Moved to '+MONL[now.getMonth()]+'. Fresh start.');break}
+ case 'checkin':checkinModal(+d.q);break;
+ case 'mood':ci.mood=+d.m;document.querySelectorAll('.moods button').forEach(b=>b.classList.toggle('on',b===el));break;
+ case 'cisave':S.checkins['Q'+ci.q]={mood:ci.mood||3,well:$('#ci-well').value,hard:$('#ci-hard').value,change:$('#ci-change').value,date:ymd(now)};save();closeModal();render();confetti(40);toast('Check-in saved. Pip took notes 📝');break;
+ case 'addwin':{const t=$('#win-text'),g=$('#win-goal');if(!t||!t.value.trim()){t&&t.focus();break}S.wins.push({id:uid(),text:t.value.trim(),date:ymd(now),goalId:g?g.value:''});save();render();toast('Into the jar! ✨');break}
+ case 'delwin':S.wins=S.wins.filter(w=>w.id!==d.id);save();render();break;
+ case 'newgoal':goalModal(null);break;
+ case 'gtab':readGoalForm();gform.tab=d.t;drawGoalModal();break;
+ case 'gemoji':readGoalForm();gform.emoji=d.e;drawGoalModal();break;
+ case 'garea':readGoalForm();gform.area=d.a;drawGoalModal();break;
+ case 'idea':{const x=IDEAS[+d.i],g=makeGoal(x.t,x.e,x.a,x.why,x.s);S.goals.push(g);save();closeModal();location.hash='#goal/'+g.id;toast('New mountain! Pip is stretching.');break}
+ case 'gsave':{readGoalForm();if(!gform.title.trim()){$('#gf-title').focus();break}if(gform.id){const g=goal(gform.id);Object.assign(g,{title:gform.title.trim(),emoji:gform.emoji,area:gform.area,why:gform.why.trim()});save();closeModal();render()}else{const g=makeGoal(gform.title.trim(),gform.emoji,gform.area,gform.why.trim(),[]);S.goals.push(g);save();closeModal();location.hash='#goal/'+g.id;toast('Now add a few small steps')}break}
+ case 'editgoal':goalModal(goal(d.g));break;
+ case 'delgoal':{const g=goal(d.g);if(g&&confirm('Delete "'+g.title+'" and its steps? Its wins stay in the jar.')){S.goals=S.goals.filter(x=>x!==g);save();location.hash='#goals'}break}
+ case 'addstep':{const g=goal(d.g),t=$('#ns-text');if(!t.value.trim()){t.focus();break}g.steps.push({id:uid(),text:t.value.trim(),month:$('#ns-month').value,done:false,doneAt:''});save();render();$('#ns-text').focus();break}
+ case 'delstep':{const g=goal(d.g);g.steps=g.steps.filter(s=>s.id!==d.s);S.wins=S.wins.filter(w=>w.auto!==d.s);save();render();break}
+ case 'mv':{const g=goal(d.g),i=g.steps.findIndex(s=>s.id===d.s),j=i+(+d.d);if(j<0||j>=g.steps.length)break;[g.steps[i],g.steps[j]]=[g.steps[j],g.steps[i]];save();render();break}
+ case 'addtile':tileModal();break;
+ case 'vkind':{const t=$('#vt-text');if(t)vt.text=t.value;vt.kind=d.k;drawTile();break}
+ case 'vemoji':{const t=$('#vt-text');if(t)vt.text=t.value;vt.emoji=d.e;drawTile();break}
+ case 'vcolor':{const t=$('#vt-text');if(t)vt.text=t.value;vt.color=d.c;drawTile();break}
+ case 'pickphoto':{const t=$('#vt-text');if(t)vt.text=t.value;$('#photof').click();break}
+ case 'vsave':{vt.text=$('#vt-text').value.trim();if(vt.kind==='quote'&&!vt.text){$('#vt-text').focus();break}if(vt.kind==='img'&&!vt.img){toast('Choose a photo first');break}S.vision.push({id:uid(),kind:vt.kind,text:vt.text,color:vt.color,emoji:vt.emoji,img:vt.img});save();closeModal();render();break}
+ case 'deltile':S.vision=S.vision.filter(t=>t.id!==d.id);save();render();break;
+ case 'printplan':doPrint('plan');break;
+ case 'printvision':doPrint('vision');break;
+ case 'export':exportBackup();break;
+ case 'import':$('#importf').click();break;
+ case 'setword':S.word=d.w;save();render();break;
+ case 'theme':S.theme=d.t;if(new URLSearchParams(location.search).get('theme'))history.replaceState(null,'',location.pathname+location.hash);save();render();break;
+ case 'example':if(confirm('Replace everything with example data?')){S=sample();save();location.hash='#home';render()}break;
+ case 'reset':if(confirm('Erase all goals, wins and your vision board? This can\'t be undone. (Tip: export a backup first.)')){const y=S.year,th=S.theme;S=blank();S.year=y;S.theme=th;save();location.hash='#home';render()}break;
+ case 'startown':{const y=2027;S=blank();S.year=y;save();render();break}
+ case 'obnext':readOnb();onb.step++;drawOnb();break;
+ case 'obback':readOnb();onb.step--;drawOnb();break;
+ case 'obword':{readOnb();onb.word=d.w;const w=$('#ob-word');if(w)w.value='';drawOnb();break}
+ case 'obidea':{const i=+d.i,p=onb.picks;if(p.includes(i))onb.picks=p.filter(x=>x!==i);else if(p.length<3)p.push(i);else toast('Three is plenty to start. You can add more later.');drawOnb();break}
+ case 'obexample':S=sample();save();onb=null;closeModal();render();break;
+ case 'obfinish':{S.name=onb.name;S.word=onb.word;onb.picks.forEach(i=>{const x=IDEAS[i];S.goals.push(makeGoal(x.t,x.e,x.a,x.why,x.s))});S.onboarded=true;const wk=weekKey(new Date());S.weeks[wk]=S.goals.map(g=>g.steps[0]&&g.steps[0].id).filter(Boolean).slice(0,3);save();onb=null;closeModal();location.hash='#home';render();confetti(90);toast('Your first week\'s steps are ready 🐐');break}
+ }});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-ch]');if(!el)return;const d=el.dataset;
+ if(d.ch==='stext'){const s=step(goal(d.g),d.s);if(s&&el.value.trim()){s.text=el.value.trim();save()}else el.value=s?s.text:''}
+ else if(d.ch==='smonth'){const s=step(goal(d.g),d.s);if(s){s.month=el.value;save();toast(el.value?'Moved to '+monthName(el.value):'Moved to "any time"')}}
+ else if(d.ch==='name'){S.name=el.value.trim();save()}
+ else if(d.ch==='word'){S.word=el.value.trim();save();render()}
+ else if(d.ch==='year'){S.year=+el.value;save();render();toast('Planning year: '+S.year)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on')&&!onb)closeModal();
+ if(e.key==='Enter'&&e.target.id==='win-text'){e.preventDefault();document.querySelector('[data-act=addwin]').click()}
+ if(e.key==='Enter'&&e.target.id==='ns-text'){e.preventDefault();document.querySelector('[data-act=addstep]').click()}});
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov'&&!onb)closeModal()});
+// Pip giggles when tapped a lot
+let taps=0,tapT;document.addEventListener('click',e=>{if(!e.target.closest('.pip'))return;taps++;clearTimeout(tapT);tapT=setTimeout(()=>taps=0,1500);if(taps===5){taps=0;toast('Hehe! Pip does a little hop 🐐');confetti(25)}});
+
+/* ---------- render ---------- */
+function render(){document.documentElement.dataset.theme=themeNow();$('#yrchip').textContent=S.year;
+ const r=(location.hash||'#home').slice(1),[v,arg]=r.split('/');
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(v==='goal'&&a.dataset.v==='goals')||(!['goals','goal','year','vision','wins','settings'].includes(v)&&a.dataset.v==='home')));
+ const views={goals:vGoals,goal:()=>vGoal(arg),year:vYear,vision:vVision,wins:vWins,settings:vSettings};
+ $('#main').innerHTML=(views[v]||vHome)();
+ if(!S.onboarded&&!onb)openOnb()}
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+load();$('#brandpip').innerHTML=pip({expr:'happy'});render();
+if(window.KEPT_DEMO){const m=new URLSearchParams(location.search).get('modal');
+ if(m==='checkin')checkinModal(2);
+ if(m==='newgoal')goalModal(null);
+ if(m==='summit'){S.goals[1].steps.forEach(s=>s.done=true);render();summitModal(S.goals[1]);document.querySelectorAll('.cf').forEach(c=>c.remove())}
+ if(m==='onb'){S.onboarded=false;onb=null;render()}
+ if(m==='pick')pickModal();}
+</script>
+</body></html>
